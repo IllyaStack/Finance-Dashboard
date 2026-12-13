@@ -1,5 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
+import { BrowserRouter } from 'react-router-dom'
 
 import {
     QueryClient,
@@ -9,7 +10,7 @@ import {
 import { ReactQueryDevtools } from '@tanstack/react-query-devtools'
 
 import './index.css'
-import App from './App.tsx'
+import { App } from './App.tsx'
 
 const queryClient = new QueryClient({
     defaultOptions: {
@@ -23,9 +24,12 @@ const queryClient = new QueryClient({
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <QueryClientProvider client={queryClient}>
-      <App />
-      <ReactQueryDevtools initialIsOpen={false} />
-    </QueryClientProvider>
+      <QueryClientProvider client={queryClient}>
+        <BrowserRouter>
+            <App />
+        </BrowserRouter>
+
+        <ReactQueryDevtools initialIsOpen={false} />
+      </QueryClientProvider>
   </StrictMode>,
 )
