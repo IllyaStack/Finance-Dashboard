@@ -1,6 +1,11 @@
 import type {Transaction} from '../types/transaction';
 import type {FinancialSummary} from '../types/financialSummary';
 
+import type {
+    TransactionFilters,
+    TransactionSort
+} from '../types/transactionFilters'
+
 export function calculateSummery( // Local Mutation
     transactions: readonly Transaction[] // Only to read and to not change anything
                                          // this principe is called immutability
@@ -79,4 +84,63 @@ export function filterByCategory(
     return transactions.filter(
         transactions => transactions.type === categoryId
     );
+}
+
+export function filterTransactions(
+    transactions: readonly Transaction[],
+    filters: TransactionFilters
+): Transaction[] {
+
+    const search = filters.search // this is a great example of 'Input Normalization'
+        .trim() // Deleates spaces
+        .toLowerCase(); // Makes all the symbols lowcased
+
+    return transactions.filter(transaction => {
+
+        const matchesSearch =
+            transaction.description
+                .toLowerCase()
+                .includes(search); // checks whether this line includes the other ones or not 
+
+        const matchesType =
+            filters.type === 'all' ||
+            transaction.type === filters.type;
+
+        const matchesCategory =
+            filters.categoryId === 'all' ||
+            transaction.categoryId === filters.categoryId;
+
+        return (
+            matchesSearch &&
+            matchesType &&
+            matchesCategory
+        );
+    });
+}
+
+export function sortTransactions(
+    transactions: readonly Transaction[],
+    sort: TransactionSort
+): Transaction[] {
+
+    return [...transactions].sort((a, b) => { // Comparator Function
+        
+        switch (sort) {
+            
+            case 'newest':
+                return b.date.localeCompare(a.date);
+                
+            case 'oldest':
+                return a.date.localeCompare(b.date);
+                
+            case 'highest':
+                return b.amount - a.amount;
+
+            case 'lowest':
+                return a.amount - b.amount;
+
+            default:
+                return 0;
+        }
+    });
 }
