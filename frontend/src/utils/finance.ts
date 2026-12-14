@@ -46,3 +46,37 @@ export function calculateSummery( // Local Mutation
     // version of an external one, so we really stick to Immutability anyway
     // this is exectly what 'Local Mutation' means.
 }
+
+export function calculateIncome( // Typical way
+    transactions: readonly Transaction[]
+): number {
+    const incomeTransactions = transactions.filter(
+        transactions => transactions.type = 'income'
+    );
+
+    const totalIncome = incomeTransactions.reduce(
+        (sum, incomeTransactions) => sum + incomeTransactions.amount, 0
+    );
+
+    return totalIncome
+}
+
+export function calculateExpenses( // Method Chaining
+    transactions: readonly Transaction[]
+): number {
+    const result = transactions
+        .filter(transactions => transactions.type)
+        .reduce((sum, transactions) => sum + transactions.amount, 0)
+    
+    return result;
+}
+
+export function filterByCategory(
+    transactions: readonly Transaction[],
+    categoryId: string
+): Transaction[] {
+
+    return transactions.filter(
+        transactions => transactions.type === categoryId
+    );
+}
