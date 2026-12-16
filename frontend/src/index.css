@@ -259,3 +259,105 @@ a {
     color: #f87171;
 }
 
+/* Transaction filters */
+
+.transaction-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 24px 0;
+}
+
+.transaction-filters input,
+.transaction-filters select,
+.page-content button {
+    background: #151e30;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    color: #e2e8f0;
+    padding: 10px 14px;
+}
+
+.transaction-filters input {
+    flex: 1;
+    min-width: min(100%, 220px);
+}
+
+.page-content button {
+    cursor: pointer;
+}
+
+.page-content button:hover {
+    background: #253046;
+}
+
+.page-content button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+
+/* Transaction summary */
+
+.filtered-summary {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    margin: 24px 0;
+}
+
+
+/* Transactions table */
+
+.table-container {
+    background: #151e30;
+    border: 1px solid #253046;
+    border-radius: 12px;
+    overflow-x: auto;
+}
+
+.transactions-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.transactions-table th,
+.transactions-table td {
+    padding: 16px;
+    text-align: left;
+    white-space: nowrap;
+    border-bottom: 1px solid #253046;
+}
+
+.transactions-table th {
+    font-size: 13px;
+    font-weight: 500;
+    color: #94a3b8;
+}
+
+.transactions-table td {
+    font-size: 14px;
+}
+
+.transactions-table tbody tr:hover {
+    background: #1e293b;
+}
+
+.transactions-table td button + button {
+    margin-left: 8px;
+}
+
+.amount-income {
+    color: #4ade80;
+    font-weight: 500;
+}
+
+.amount-expense {
+    color: #f87171;
+    font-weight: 500;
+}
+
+.empty-state {
+    padding: 32px;
+    text-align: center;
+}

@@ -5,14 +5,34 @@ import {
     useDeleteTransaction,
 } from '../hooks/useTransactions';
 
+import { useCategories } from '../hooks/useCategories';
+import { useTransactionFilters } from '../hooks/useTransactionFilters';
+
+import { TransactionFilters } from '../features/transactions/components/TransactionFilters';
+
+import {
+    filterTransactions,
+    sortTransactions,
+    calculateIncome,
+    calculateExpenses
+} from '../utils/finance'
+
+import { formatCurrency } from '../utils/formatters';
 
 export function TransactionsPage() {
-    const { data: transactions, isPending, isError, error } = 
-        useTransactions();
+
+    const transactionsQuery = useTransactions();
+    const categoriesQuery = useCategories();
 
     const createMutation = useCreateTransaction();
     const updateMutation = useUpdateTransaction();
     const deleteMutation = useDeleteTransaction();
+
+    const {
+        filters,
+        setFilter,
+        resetFilters
+    } = useTransactionFilters();
 
     const isBusy =
         createMutation.isPending ||
@@ -24,17 +44,48 @@ export function TransactionsPage() {
         updateMutation.error ||
         deleteMutation.error;
 
-    if (isPending) {
+    if (
+        transactionsQuery.isPending ||
+        categoriesQuery.isPending
+    ) {
         return <p>Loading transactions...</p>;
     }
 
-    if (isError) {
-        return <p>Error loading transactions: {error.message}</p>;
+    if (
+        transactionsQuery.isError ||
+        categoriesQuery.isError
+    ) {
+        return (
+            <p>
+                {  
+                    transactionsQuery.error?.message ??
+                    categoriesQuery.error?.message
+                }
+            </p>
+        );
     }
+
+    const transactions = transactionsQuery.data;
+    const categories = categoriesQuery.data;
+
+    const filtered = filterTransactions(
+        transactions,
+        filters
+    );
+
+    const visibleTransactions = sortTransactions(
+        filtered,
+        filters.sort
+    );
+
+    const income = calculateIncome(filtered);
+    const expenses = calculateExpenses(filtered);
 
     return (
         <section>
             <h1>Transactions</h1>
+
+            <p>Manage your financial activity.</p>
 
             <button
                 disabled={isBusy}
@@ -51,56 +102,113 @@ export function TransactionsPage() {
                 Add test transaction
             </button>
 
+            <TransactionFilters
+                filters={filters}
+                categories={categories}
+                onFilterChange={setFilter}
+                onReset={resetFilters}
+            />
+
+            <div className="filtered-summary">
+                <span>Income: {formatCurrency(income)}</span>
+                <span>Expenses: {formatCurrency(expenses)}</span>
+            </div>
+
+            <p>
+                Showing {visibleTransactions.length}
+                {' of '}
+                {transactions.length} transactions
+            </p>
+
             {isBusy && <p>Saving changes...</p>}
             
             {mutationError && (
-                <p style={{ color: 'red' }}>
-                    Error: {mutationError.message}
-                </p>
+                <p role="alert">{mutationError.message}</p>
             )}
 
-            <h2>Transactions</h2>
+            <div className="table-container">
 
-            <p>Total records: {transactions.length}</p>
-            
-            {transactions.map(transaction => (
-                <div 
-                    key={transaction.id} 
-                    style={{ marginBottom: '16px' }}
-                >
-                    <strong>
-                        {transaction.description}
-                    </strong>
+                <table className='transactions-table'>
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Description</th>
+                            <th>Category</th>
+                            <th>Amount</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                </table>
 
-                    <p>
-                        {transaction.type === 'expense' ? '-' : '+'}
-                        €{(transaction.amount / 100).toFixed(2)}
+                <tbody>
+                    {visibleTransactions.map(transaction => {
+
+                        const category = categories.find(
+                            category =>
+                                category.id === transaction.categoryId
+                        );
+
+                        return (
+                            <tr key={transaction.id}>
+                                <td>{transaction.date}</td>
+
+                                <td>{transaction.description}</td>
+
+                                <td>
+                                    {category?.name ?? 'Unknown'}
+                                </td>
+
+                                <td className={
+                                    transaction.type === 'income'
+                                        ? 'amount-income'
+                                        : 'amount-expense'
+                                }>
+                                    {
+                                        transaction.type === 'income'
+                                            ? '+'
+                                            : '-'
+                                    }
+                                    {formatCurrency(transaction.amount)}
+                                </td>
+
+                                <td>
+                                    <button
+                                        disabled={isBusy}
+                                        onClick={() => 
+                                            updateMutation.mutate({
+                                                id: transaction.id,
+                                                data: {
+                                                    amount: 
+                                                        transaction.amount + 100
+                                                }
+                                            })
+                                        }
+                                    >
+                                        Add €1
+                                    </button>
+
+                                    <button
+                                        disabled={isBusy}
+                                        onClick={() => 
+                                            deleteMutation.mutate(
+                                                transaction.id
+                                            )
+                                        }
+                                    >
+                                        Delete
+                                    </button>
+                                </td>
+                            </tr>
+                        );
+                    })}
+                </tbody>
+
+                {visibleTransactions.length === 0 && (
+                    <p className="empty-state">
+                        No matching transactions.
                     </p>
-
-                    <button
-                        disabled={isBusy}
-                        onClick={() => {
-                            updateMutation.mutate({
-                                id: transaction.id,
-                                data: {
-                                    amount: transaction.amount + 100
-                                }
-                            });
-                        }}
-                    >
-                        Add €1
-                    </button>
-
-                    <button
-                        disabled={isBusy}
-                        onClick={() => {
-                            deleteMutation.mutate(transaction.id);
-                        }}
-                    >
-                        Delete
-                    </button>
-                </div>
-            ))}
+                )}
+            </div>
         </section>
     );
 }
