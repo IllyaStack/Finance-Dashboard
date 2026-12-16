@@ -1,13 +1,14 @@
 import type {Category} from '../../../types/category';
 
 import type {
-    TransactionFilters as Filters
+    TransactionFilters as Filters,
+    FilterKey
 } from '../../../types/transactionFilters';
 
 interface TransactionFiltersProps {
     filters: Filters;
     categories: Category[];
-    onFilterChange: (key: string, value: string) => void; // This is a Callback Props
+    onFilterChange: (key: FilterKey, value: string) => void; // This is a Callback Props
                                                           // this is an example of so called
                                                           // 'Unidirectional Data Flow' that basicaly
                                                           // transfers not just data but also it's functionality

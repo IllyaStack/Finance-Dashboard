@@ -2,7 +2,8 @@ import { useSearchParams } from "react-router-dom";
 
 import type {
     TransactionFilters,
-    TransactionSort
+    TransactionSort,
+    FilterKey
 } from '../types/transactionFilters'
 
 export function useTransactionFilters() {
@@ -33,7 +34,7 @@ export function useTransactionFilters() {
         sort
     };
 
-    function setFilter(key: string, value: string) {
+    function setFilter(key: FilterKey, value: string) {
         setSearchParams(previous => {
             const next = new URLSearchParams(previous);
 

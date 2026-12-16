@@ -12,3 +12,9 @@ export interface TransactionFilters {
     categoryId: string;
     sort: TransactionSort;
 }
+
+export type FilterKey =
+    | 'search'
+    | 'type'
+    | 'category'
+    | 'sort';

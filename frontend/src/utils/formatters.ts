@@ -19,3 +19,17 @@ const currencyFormatter = new Intl.NumberFormat(
 export function formatCurrency(amount: number): string {
     return currencyFormatter.format(amount / 100);
 }
+
+const dateFormatter = new Intl.DateTimeFormat(
+    'en-GB',
+    {
+        day: 'numeric',
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'UTC'
+    }
+);
+
+export function formatDate(date: string): string {
+    return dateFormatter.format(new Date(date));
+}

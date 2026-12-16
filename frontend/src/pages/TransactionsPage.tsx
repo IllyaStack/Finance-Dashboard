@@ -17,7 +17,7 @@ import {
     calculateExpenses
 } from '../utils/finance'
 
-import { formatCurrency } from '../utils/formatters';
+import { formatCurrency, formatDate } from '../utils/formatters';
 
 export function TransactionsPage() {
 
@@ -150,7 +150,7 @@ export function TransactionsPage() {
 
                         return (
                             <tr key={transaction.id}>
-                                <td>{transaction.date}</td>
+                                <td>{formatDate(transaction.date)}</td>
 
                                 <td>{transaction.description}</td>
 

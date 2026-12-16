@@ -102,6 +102,11 @@ export function filterTransactions(
                 .toLowerCase()
                 .includes(search); // checks whether this line includes the other ones or not 
 
+        const matchesAmount =
+            (transaction.amount/100)
+                .toString()
+                .includes(search);
+
         const matchesType =
             filters.type === 'all' ||
             transaction.type === filters.type;
@@ -111,7 +116,7 @@ export function filterTransactions(
             transaction.categoryId === filters.categoryId;
 
         return (
-            matchesSearch &&
+            (matchesSearch || matchesAmount) &&
             matchesType &&
             matchesCategory
         );
